@@ -10,7 +10,16 @@
 /* Comfortable touch targets and readable form controls on phones and tablets. */
 @media (max-width:760px){.purchase-cards{grid-template-columns:1fr}.btn,.iconbtn,.select,.companycard{min-height:40px}.iconbtn{width:40px;height:40px}.btn{padding:9px 12px}.btn.small{padding:8px 10px;font-size:13px}.field input,.field textarea{font-size:16px;min-height:42px}.field textarea{min-height:100px}.treeitem{gap:7px}.tree{max-height:260px}.photohead{align-items:flex-start;flex-wrap:wrap}.photohead .row{flex-wrap:wrap}.photos{gap:8px}.photo{width:min(28vw,130px);height:min(23vw,108px);min-width:88px;min-height:74px}.recordhead{align-items:flex-start}.welcome{height:360px}}
 @media (max-width:420px){.wrap{padding:12px 9px 32px}.top{align-items:flex-start;flex-direction:column;gap:8px}.top-right{flex-wrap:wrap}.save{order:3}.brand h1{font-size:21px}.main{padding:13px}.mainhead{flex-direction:column}.mainhead h2{font-size:20px}.mainhead>.btn{width:100%}.record{padding:10px}.photohead .row{width:100%}.photohead .btn{flex:1;text-align:center}.recordhead{gap:5px}.subtle{font-size:11px}}
-</style></head>
+/* Fit native date controls inside cards on mobile Safari and Chrome. */
+.grid,.field,.purchase-card,.purchasepair{min-width:0}
+.grid .field input[type="month"],.purchase-card .field input[type="date"]{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding:7px 6px;font-size:15px;-webkit-appearance:none;appearance:none}
+/* Give each photo the full width of the note field. */
+.photos{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.photoitem{width:100%;min-width:0}
+.photo{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain}
+/* Reserve a separate grid column for the entry delete control. */
+.purchasepair{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;gap:8px;padding-right:0;align-items:end}
+.remove-entry{position:static;grid-column:3;width:40px;height:42px;align-self:end;margin:0;flex:none}</style></head>
 <body><div class="wrap"><header class="top"><div class="brand"><h1>天機</h1><p>整理觀察趨勢、公司與投資紀錄</p></div><div class="top-right"><span class="save" id="saveStatus">資料儲存在此瀏覽器</span><button class="btn small" id="exportBtn" title="將本機資料匯出成備份檔">⇩ 備份</button><button class="btn small" id="importBtn" title="從備份檔還原資料">⇧ 匯入</button><input type="file" id="importFile" accept="application/json,.json" hidden></div></header><div class="layout"><aside class="panel"><div class="sidehead"><span>我的趨勢</span></div><div id="tree" class="tree"></div><button class="btn addtrend" id="addTrend">＋ 新增趨勢</button><p class="hint">點選名稱可查看內容；使用鉛筆圖示修改名稱。</p></aside><main class="main" id="main"></main></div></div><div class="toast" id="toast"></div>
 <script>
 const DB='trend-photo-notes-v1',STORE='app';let db,state={trends:[]},selected={trend:null,company:null};
@@ -35,6 +44,7 @@ document.addEventListener('change',async e=>{if(!e.target.matches('[data-photos]
 function resizeImage(file){return new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const max=1800,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);resolve({data:canvas.toDataURL('image/jpeg',.82)})};img.onerror=()=>{URL.revokeObjectURL(url);reject()};img.src=url})}
 (async()=>{try{db=await openDB();state=await getState()||state;for(const t of state.trends||[])for(const c of t.companies||[])for(const r of c.records||[]){if(!r.purchases){const f=r.fields||[];r.purchases=Array.from({length:3},(_,i)=>({date:'',entries:[{branch:f[i*2]||'',shares:f[i*2+1]||''}]}))}while(r.purchases.length<3)r.purchases.push({date:'',entries:[{branch:'',shares:''}]});r.purchases=r.purchases.slice(0,3);for(const p of r.purchases){if(!Array.isArray(p.entries))p.entries=[{branch:p.branch||'',shares:p.shares||''}];if(!p.entries.length)p.entries.push({branch:'',shares:''});for(const photo of r.photos||[])if(photo.data&&typeof photo.data==='object'&&typeof photo.data.data==='string')photo.data=photo.data.data}}save()}catch(e){console.error(e);toast('瀏覽器無法使用本機儲存')}render()})();
 </script></body></html>
+
 
 
 
